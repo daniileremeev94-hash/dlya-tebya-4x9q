@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Тебе ✨</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌟</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background-color:#0b0620;
+    background-image:
+      radial-gradient(1100px 800px at 12% 8%, rgba(124,58,237,.38), transparent 62%),
+      radial-gradient(1000px 700px at 88% 16%, rgba(255,92,138,.30), transparent 60%),
+      radial-gradient(900px 700px at 50% 105%, rgba(59,130,246,.26), transparent 62%),
+      linear-gradient(160deg,#0b0620 0%,#140a2e 48%,#220c36 100%);
+    background-attachment:fixed;
+    color:#fff;
+    font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #bg{position:fixed;inset:0;z-index:0}
+  #fx{position:fixed;inset:0;z-index:4;pointer-events:none}
+  #stage{position:fixed;inset:0;z-index:2}
+
+  .screen{
+    position:absolute;inset:0;display:flex;
+    overflow-y:auto;overflow-x:hidden;
+    padding:66px 18px 78px;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(18px) scale(.985);
+    transition:opacity .55s ease,transform .55s ease,visibility 0s linear .55s;
+    scrollbar-width:none;
+  }
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{
+    opacity:1;visibility:visible;pointer-events:auto;transform:none;
+    transition:opacity .55s ease,transform .55s ease,visibility 0s;
+  }
+  .wrap{margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:780px}
+  h1,h2,p{margin:0}
+  h1{font-size:clamp(26px,5vw,42px);line-height:1.15;font-weight:800;text-align:center;max-width:640px}
+  h2{font-size:clamp(23px,4.2vw,34px);font-weight:800;text-align:center;line-height:1.2}
+  .grad{background:linear-gradient(90deg,#ffd166,#ff8fab 45%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  .sub{opacity:.78;font-size:clamp(15px,1.8vw,17px);text-align:center;max-width:540px;line-height:1.5}
+  .kicker{letter-spacing:.05em;text-transform:uppercase;font-size:13px;font-weight:700;opacity:.7;text-align:center}
+  .hint{font-size:13px;opacity:.55;text-align:center}
+  .hide{display:none !important}
+
+  .btn{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:17px;color:#fff;
+    padding:14px 32px;border-radius:999px;
+    background:linear-gradient(135deg,#7c3aed 0%,#ec4899 55%,#f59e0b 125%);
+    box-shadow:0 10px 30px rgba(168,85,247,.45), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .16s ease, box-shadow .2s ease, filter .2s ease;
+    flex-shrink:0;
+  }
+  .btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 14px 36px rgba(255,77,141,.55), inset 0 1px 0 rgba(255,255,255,.35);filter:saturate(1.1)}
+  .btn:active{transform:scale(.96)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+
+  #musicBtn{
+    position:fixed;top:14px;right:14px;z-index:10;padding:9px 16px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;
+    font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:background .2s, transform .15s, box-shadow .2s;
+  }
+  #musicBtn:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+  #musicBtn.on{background:linear-gradient(135deg,#7c3aed,#06b6d4);border-color:transparent;box-shadow:0 6px 20px rgba(124,58,237,.5)}
+
+  #dots{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:6;pointer-events:none}
+  #dots i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);transition:all .35s ease}
+  #dots i.on{background:#c084fc;width:24px;border-radius:999px;box-shadow:0 0 12px rgba(192,132,252,.9)}
+
+  #star{width:min(320px,76vw);height:min(290px,42vh,69vw);display:block}
+
+  /* ---------- ПОДАРОК ---------- */
+  .gift-stage{position:relative;width:220px;height:250px;display:flex;align-items:flex-end;justify-content:center;margin-top:14px}
+  .gift{
+    position:relative;width:200px;height:200px;cursor:pointer;background:none;border:0;padding:0;
+    animation:bob 2.4s ease-in-out infinite;
+    filter:drop-shadow(0 18px 30px rgba(255,60,120,.35));
+  }
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+  .gift.shake{animation:shake .45s ease-in-out}
+  @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.04)}40%{transform:rotate(6deg) scale(1.04)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
+  .gift-box{
+    position:absolute;left:0;bottom:0;width:200px;height:140px;border-radius:12px;display:block;
+    background:linear-gradient(135deg,#ff6b95 0%,#e0245e 60%,#b3123f 100%);
+    box-shadow:inset 0 -14px 24px rgba(0,0,0,.18), inset 0 10px 18px rgba(255,255,255,.18);
+    transition:transform .5s ease, opacity .5s ease;
+  }
+  .gift-box::before{content:"";position:absolute;left:calc(50% - 15px);top:0;bottom:0;width:30px;background:linear-gradient(90deg,#ffd166,#fff0b3 45%,#ffca4d)}
+  .gift-box::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 12px);height:24px;background:linear-gradient(180deg,#ffe08a,#ffc93c)}
+  .gift-lid{
+    position:absolute;left:-8px;top:20px;width:216px;height:46px;border-radius:10px;display:block;z-index:2;
+    background:linear-gradient(135deg,#ff85a8,#e62e6b);
+    box-shadow:0 8px 16px rgba(0,0,0,.2), inset 0 2px 6px rgba(255,255,255,.35);
+    transition:transform .7s cubic-bezier(.34,1.56,.64,1), opacity .7s;
+  }
+  .gift-lid::before{content:"";position:absolute;left:calc(50% - 15px);top:0;bottom:0;width:30px;background:linear-gradient(90deg,#ffd166,#fff0b3 45%,#ffca4d)}
+  .bow{position:absolute;left:50%;top:-46px;transform:translateX(-50%);font-size:52px;line-height:1;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+  .gift.open{animation:none}
+  .gift.open .gift-lid{transform:translate(46px,-180px) rotate(30deg);opacity:0}
+  .gift.open .gift-box{transform:translateY(16px) scale(.84);opacity:0;transition:transform .45s ease-in .22s, opacity .45s ease-in .22s}
+
+  /* ---------- ПИСЬМО ---------- */
+  .letter{
+    position:relative;max-width:640px;width:100%;min-height:250px;
+    background:linear-gradient(180deg,#fffaf4,#ffeef2);color:#40222e;
+    border-radius:22px;padding:34px 30px 28px;
+    font-family:'Caveat','Comic Sans MS',cursive;font-size:clamp(23px,2.8vw,29px);line-height:1.4;
+    white-space:pre-wrap;word-break:break-word;
+    box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.5);
+    cursor:pointer;transition:transform .2s ease;
+  }
+  .letter:hover{transform:rotate(-.4deg)}
+  .letter::before{content:"📨";position:absolute;top:-24px;left:22px;font-size:38px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+  .letter.typing::after{content:"|";margin-left:2px;font-weight:700;animation:blink .8s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---------- КАРТОЧКИ ---------- */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:700px;margin-top:6px}
+  .card{perspective:1000px;background:none;border:0;padding:0;height:196px;cursor:pointer;font-family:inherit;color:#fff}
+  .card-inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.34,1.3,.5,1)}
+  .card.flipped .card-inner{transform:rotateY(180deg)}
+  .card:not(.flipped):hover .card-inner{transform:rotateY(14deg) translateY(-4px)}
+  .card-face{
+    position:absolute;inset:0;border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .card-front{background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .card-emoji{font-size:44px;line-height:1;filter:drop-shadow(0 4px 10px rgba(255,92,138,.45))}
+  .card-label{font-weight:800;font-size:15px}
+  .card-hint{font-size:12px;opacity:.5}
+  .card-back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(124,58,237,.94),rgba(29,78,216,.92));border:1px solid rgba(255,255,255,.25);font-size:15px;font-weight:600;line-height:1.4}
+  .done-msg{font-weight:800;color:#ffd166;text-align:center;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+
+  /* ---------- РУЛЕТКА ---------- */
+  .compliment-box{
+    width:100%;max-width:620px;min-height:140px;display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:26px 28px;border-radius:24px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 50px rgba(0,0,0,.28);
+  }
+  #compliment{font-size:clamp(19px,2.6vw,25px);font-weight:700;line-height:1.4;max-width:520px}
+  #compliment.pop{animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes popIn{0%{opacity:0;transform:scale(.8) translateY(10px)}100%{opacity:1;transform:none}}
+
+  /* ---------- ФИНАЛ ---------- */
+  .final-star{font-size:clamp(64px,13vw,110px);line-height:1;animation:starPulse 1.6s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(255,200,80,.75));user-select:none}
+  @keyframes starPulse{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.14) rotate(4deg)}}
+  .final-title{font-size:clamp(32px,6.5vw,58px);line-height:1.15;text-align:center;font-weight:900;max-width:680px}
+
+  @media (max-width:620px){
+    .cards{grid-template-columns:repeat(2,1fr);gap:12px}
+    .card{height:188px}
+  }
+  @media (max-width:420px){
+    .screen{padding:60px 14px 72px}
+    .wrap{gap:14px}
+    .card-back{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<button id="musicBtn" type="button">♪ музыка</button>
+
+<main id="stage">
+  <!-- 1. Интро -->
+  <section class="screen active" id="s-intro">
+    <div class="wrap">
+      <p class="kicker">Для тебя, <span id="nameIntro">звезда</span> ✨</p>
+      <canvas id="star" aria-hidden="true"></canvas>
+      <h1>У меня есть кое-что <span class="grad">для тебя…</span></h1>
+      <p class="sub">Космическая станция хорошего настроения, собранная специально для тебя. Жми на всё подряд!</p>
+      <button class="btn" id="openBtn" type="button">Открыть подарок 🎁</button>
+    </div>
+  </section>
+
+  <!-- 2. Подарок -->
+  <section class="screen" id="s-gift">
+    <div class="wrap">
+      <h2>Тут <span class="grad">кое-что</span> для тебя…</h2>
+      <p class="sub">Нажми на подарок 👇</p>
+      <div class="gift-stage">
+        <button class="gift" id="gift" type="button" aria-label="Открыть подарок">
+          <span class="gift-lid"><span class="bow">🎀</span></span>
+          <span class="gift-box"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Письмо -->
+  <section class="screen" id="s-letter">
+    <div class="wrap">
+      <h2>Письмо <span class="grad">для тебя</span></h2>
+
+      <div class="letter" id="letter" title="Нажми, чтобы показать всё сразу"></div>
+      <p class="hint" id="letterHint">нажми на письмо, чтобы показать всё сразу</p>
+      <button class="btn hide" id="letterNext" type="button">Дальше →</button>
+    </div>
+  </section>
+
+  <!-- 4. Причины -->
+  <section class="screen" id="s-reasons">
+    <div class="wrap">
+      <h2><span class="grad">6 причин</span>, почему с тобой не скучно</h2>
+      <p class="sub">Нажимай на карточки, чтобы открыть их ✨</p>
+      <div class="cards" id="cards"></div>
+      <p class="done-msg hide" id="reasonsDone">Это только шесть причин. На самом деле их больше 😄</p>
+      <button class="btn" id="reasonsNext" type="button">Дальше →</button>
+    </div>
+  </section>
+
+  <!-- 5. Рулетка комплиментов -->
+  <section class="screen" id="s-compliments">
+    <div class="wrap">
+      <h2>Рулетка <span class="grad">крутости</span></h2>
+      <p class="sub">Вселенная знает о тебе кое-что интересное. Крути!</p>
+      <div class="compliment-box"><p id="compliment">Нажми на кнопку — узнаешь, что тебе предсказали звёзды ✨</p></div>
+      <div class="row">
+        <button class="btn" id="spinBtn" type="button">✨ Крутить</button>
+        <button class="btn hide" id="compNext" type="button">Дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Финал -->
+  <section class="screen" id="s-final">
+    <div class="wrap">
+      <div class="final-star" aria-hidden="true">😺</div>
+      <h1 class="final-title"><span id="nameFinal">Алина</span>, ты — <span class="grad">легенда</span>! ⭐</h1>
+      <p class="sub">Спасибо, что ты есть. С тобой этот мир точно не скучный 😄</p>
+      <button class="btn" id="restartBtn" type="button">Начать заново ↺</button>
+    </div>
+  </section>
+</main>
+
+<div id="dots" aria-hidden="true"></div>
+
+<script>
+/* ============================================================
+   НАСТРОЙКИ — меняй тут под себя:
+   name  — как её называть
+   letter — текст письма ({\n} — переносы строк)
+   reasons — 6 причин (emoji + текст)
+   compliments — фразы для рулетки
+   ============================================================ */
+const CONFIG = {
+  name: 'Алина',
+  letter: 'Привет, {name}!\n\nГоворят, ты просила что-нибудь прикольное — вот, держи: целую маленькую вселенную, собранную на скорую руку и от чистого сердца (в дружеском смысле!).\n\nЗдесь есть подарок, который взрывается конфетти, рулетка предсказаний, шесть причин и салют в финале. А ещё где-то тут прячутся котики 🐱\n\nНикакого повода не нужно — просто потому что с тобой не скучно. Нажимай на всё подряд и получай удовольствие ✨',
+  reasons: [
+    { icon: '😂', text: 'Ты умеешь смеяться над всем на свете — и заражать этим всех вокруг.' },
+    { icon: '🐱', text: 'Ты любишь котиков. А человек, который любит котиков, не может быть скучным.' },
+    { icon: '🤝', text: 'С тобой можно говорить обо всём и ни о чём — и это одинаково интересно.' },
+    { icon: '💡', text: 'Твои идеи — отдельный вид хаоса, но в самом хорошем смысле.' },
+    { icon: '🦸', text: 'Ты поддержишь, когда надо, и пришлёшь мем, когда поддержка не нужна.' },
+    { icon: '🎧', text: 'У тебя всегда есть что послушать, что посмотреть и что обсудить.' }
+  ],
+  compliments: [
+    'Официально: ты — самая крутая в радиусе 10 километров 🌟',
+    'Звёзды говорят: сегодня тебе положен вкусный перекус 🍕',
+    'Твой уровень крутости превышает допустимые нормы. Мы предупреждали ⚠️',
+    'Сегодня тебе повезёт. Даже если не повезёт — ты всё равно классная 😎',
+    'В ближайшие дни тебя ждёт что-то приятное. Это не предсказание, это факт ✨',
+    'Ты — причина, по которой в чате не бывает скучно 💬',
+    'Гипербола дня: ты можешь всё. Ну почти. Но точно больше, чем думаешь 💪',
+    'С тобой любой день превращается в мини-приключение 🗺️',
+    'Твой смех — официальное оружие массового веселья 😂',
+    'Ты тот человек, с которым можно молчать и не чувствовать неловкости 🤝',
+    'Вселенная подтвердила: ты — легенда 🏆',
+    'На твоей стороне сегодня удача, хорошее настроение и один очень вкусный перекус 🍀',
+    'Если бы был конкурс на лучшую подругу, ты бы заняла первое место. Приз — пицца 🍕',
+    'Ты умеешь доставать хорошее настроение даже из кармана 🎩✨',
+    'Твоя суперсила — замечать смешное там, где все видят обычное 🦸',
+    'Твой уровень крутости подтверждён независимой комиссией котов 🐾',
+    'Ты — 100 из 100. Проверено, сертифицировано, заверено печатью 🏅',
+    'План на сегодня: сиять. Ты уже в процессе ☀️',
+    'В твоей голове живёт миллион идей, и хотя бы одна из них — гениальная 🧠',
+    'Ты официально признана человеком, с которым не страшно сесть в одну ракету 🚀',
+    'Внимание: обнаружен опасный уровень обаяния. Продолжай в том же духе 😎',
+    'Ты — доказательство того, что хорошие люди существуют 💫',
+    'Любой кот, увидев тебя, сказал бы «мрр» — а это высшая оценка 🐱'
+  ]
+};
+
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = arr => arr[(Math.random() * arr.length) | 0];
+  const SCREENS = ['intro', 'gift', 'letter', 'reasons', 'compliments', 'final'];
+  const current_ = { name: 'intro' };
+
+  const bgCv = $('bg'), fxCv = $('fx'), starCv = $('star');
+  const bgCtx = bgCv.getContext('2d'), fxCtx = fxCv.getContext('2d'), sCtx = starCv.getContext('2d');
+  const musicBtn = $('musicBtn'), dotsEl = $('dots');
+  const giftBtn = $('gift'), openBtn = $('openBtn');
+  const letterEl = $('letter'), letterHint = $('letterHint'), letterNext = $('letterNext');
+  const cardsEl = $('cards'), reasonsDoneEl = $('reasonsDone'), reasonsNext = $('reasonsNext');
+  const complimentEl = $('compliment'), spinBtn = $('spinBtn'), compNext = $('compNext');
+  const restartBtn = $('restartBtn');
+
+  $('nameIntro').textContent = CONFIG.name;
+  $('nameFinal').textContent = CONFIG.name;
+
+  let W = innerWidth, H = innerHeight, DPR = 1;
+
+  /* ---------------- АУДИО (Web Audio, без файлов) ---------------- */
+  let actx = null, master = null, sfxGain = null, musicOn = false, musicTimer = null, mStep = 0;
+  const m2f = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function ensureAudio() {
+    if (!actx) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        actx = new AC();
+        master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination);
+        sfxGain = actx.createGain(); sfxGain.gain.value = 0.35; sfxGain.connect(actx.destination);
+      } catch (e) { return; }
+    }
+    if (actx.state === 'suspended') actx.resume();
+  }
+
+  function note(freq, when, dur, type, vol, dest) {
+    if (!actx) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(vol, when + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g); g.connect(dest || master);
+    o.start(when); o.stop(when + dur + 0.05);
+  }
+
+  function sfxSparkle() {
+    if (!actx) return;
+    const t0 = actx.currentTime + 0.02;
+    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => note(f, t0 + i * 0.07, 0.5, 'sine', 0.13, sfxGain));
+  }
+  function sfxPop() {
+    if (!actx) return;
+    note(m2f(76), actx.currentTime + 0.01, 0.16, 'sine', 0.16, sfxGain);
+    note(m2f(83), actx.currentTime + 0.06, 0.2, 'sine', 0.12, sfxGain);
+  }
+
+  const CHORDS = [[48, 60, 64, 67], [45, 57, 60, 64], [41, 53, 57, 60], [43, 55, 59, 62]];
+  const MELODY = [72, 74, 76, 79, 81, 84];
+  function musicTick() {
+    if (!actx || !musicOn) return;
+    const now = actx.currentTime + 0.06;
+    const bar = Math.floor(mStep / 8), pos = mStep % 8;
+    const ch = CHORDS[bar % CHORDS.length];
+    if (pos === 0) {
+      note(m2f(ch[0] - 12), now, 2.4, 'triangle', 0.10);
+      for (let i = 1; i < ch.length; i++) note(m2f(ch[i]), now, 3.0, 'triangle', 0.05);
+    }
+    if (pos === 4) {
+      note(m2f(ch[1]), now, 2.4, 'sine', 0.04);
+      note(m2f(ch[2] + 12), now, 2.0, 'sine', 0.035);
+    }
+    if (Math.random() < 0.78) {
+      const m = MELODY[(Math.random() * MELODY.length) | 0];
+      note(m2f(m), now, 0.9 + Math.random() * 0.5, 'sine', 0.10);
+      if (Math.random() < 0.3) note(m2f(m + 12), now, 0.6, 'triangle', 0.035);
+    }
+    mStep++;
+  }
+  function toggleMusic() {
+    ensureAudio();
+    if (!actx) return;
+    musicOn = !musicOn;
+    musicBtn.classList.toggle('on', musicOn);
+    musicBtn.textContent = musicOn ? '♫ музыка: вкл' : '♪ музыка';
+    if (musicOn) {
+      master.gain.cancelScheduledValues(actx.currentTime);
+      master.gain.setTargetAtTime(0.55, actx.currentTime, 0.15);
+      mStep = 0; musicTick();
+      clearInterval(musicTimer);
+      musicTimer = setInterval(musicTick, 420);
+    } else {
+      master.gain.setTargetAtTime(0, actx.currentTime, 0.1);
+      clearInterval(musicTimer); musicTimer = null;
+    }
+  }
+  musicBtn.addEventListener('click', toggleMusic);
+  /* ---------------- ЧАСТИЦЫ (конфетти, фейерверки, звёздочки и котики) ---------------- */
+  const fxParts = [];
+  const PALETTE = ['#ff5c8a', '#ff8fab', '#ffd166', '#ff4d6d', '#c084fc', '#7dd3fc', '#ffffff', '#fb7185'];
+
+  function spawnConfetti(x, y, n) {
+    n = n || 70;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 7;
+      fxParts.push({
+        kind: Math.random() < 0.35 ? 'circle' : 'rect',
+        x, y,
+        vx: Math.cos(a) * sp * (0.6 + Math.random() * 0.8),
+        vy: Math.sin(a) * sp - 3 - Math.random() * 3,
+        g: 0.14 + Math.random() * 0.1, drag: 0.985,
+        size: 4 + Math.random() * 6,
+        color: pick(PALETTE),
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3,
+        life: 1, decay: 0.006 + Math.random() * 0.006
+      });
+    }
+  }
+  function spawnFirework(x, y) {
+    const hue = Math.random() * 360;
+    const n = 46 + Math.random() * 26;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.2;
+      const sp = 1.5 + Math.random() * 4.5;
+      fxParts.push({
+        kind: 'spark', x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        g: 0.035, drag: 0.955,
+        size: 1.6 + Math.random() * 2,
+        color: `hsl(${hue + Math.random() * 40},100%,${60 + Math.random() * 20}%)`,
+        rot: 0, vr: 0, life: 1, decay: 0.012 + Math.random() * 0.012
+      });
+    }
+  }
+  function spawnSparkles(x, y, n, ambient) {
+    for (let i = 0; i < n; i++) {
+      fxParts.push({
+        kind: 'star',
+        x: x + rand(-12, 12), y: y + rand(-8, 8),
+        vx: rand(-0.5, 0.5) * (ambient ? 0.6 : 1.5),
+        vy: ambient ? -rand(0.35, 0.8) : -rand(0.7, 1.8),
+        g: 0, drag: 0.995,
+        size: ambient ? rand(9, 17) : rand(8, 14),
+        color: pick(['#ffd166', '#fbbf24', '#7dd3fc', '#c084fc', '#fef3c7', '#f472b6']),
+        rot: rand(-0.4, 0.4), vr: rand(-0.03, 0.03),
+        ph: rand(0, 6.28), life: 1,
+        decay: ambient ? rand(0.004, 0.007) : rand(0.009, 0.014)
+      });
+    }
+  }
+  function spawnCats(x, y, n, ambient) {
+    for (let i = 0; i < n; i++) {
+      fxParts.push({
+        kind: 'emoji',
+        ch: pick(['🐱', '😺', '😸', '🐾', '🐈', '😻']),
+        x: x + rand(-24, 24), y: y + rand(-16, 16),
+        vx: rand(-0.7, 0.7) * (ambient ? 0.6 : 1.6),
+        vy: ambient ? -rand(0.3, 0.7) : -rand(0.6, 1.6),
+        g: 0, drag: 0.995,
+        size: ambient ? rand(18, 28) : rand(20, 34),
+        color: '#fff',
+        rot: rand(-0.25, 0.25), vr: rand(-0.02, 0.02),
+        ph: rand(0, 6.28), life: 1,
+        decay: ambient ? rand(0.004, 0.006) : rand(0.008, 0.012)
+      });
+    }
+  }
+  function drawStarShape(g, x, y, size, rot, color, alpha) {
+    g.save();
+    g.translate(x, y); g.rotate(rot); g.scale(size / 24, size / 24);
+    g.globalAlpha = alpha; g.fillStyle = color;
+    g.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + k * Math.PI / 5;
+      const rr = k % 2 === 0 ? 12 : 5.2;
+      const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+      if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.closePath(); g.fill();
+    g.restore();
+  }
+  function updateFx() {
+    for (let i = fxParts.length - 1; i >= 0; i--) {
+      const p = fxParts[i];
+      p.vy += p.g; p.vx *= p.drag; p.vy *= p.drag;
+      p.x += p.vx; p.y += p.vy;
+      p.rot += p.vr;
+      if (p.kind === 'star' || p.kind === 'emoji') p.x += Math.sin(p.life * 9 + p.ph) * 0.35;
+      p.life -= p.decay;
+      if (p.life <= 0 || p.y > H + 80 || p.y < -120) fxParts.splice(i, 1);
+    }
+  }
+  function drawFx() {
+    fxCtx.clearRect(0, 0, W, H);
+    for (const p of fxParts) {
+      const a = Math.max(0, Math.min(1, p.life));
+      if (p.kind === 'rect') {
+        fxCtx.save(); fxCtx.globalAlpha = a;
+        fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        fxCtx.restore();
+      } else if (p.kind === 'circle') {
+        fxCtx.globalAlpha = a; fxCtx.fillStyle = p.color;
+        fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size / 2, 0, 6.283); fxCtx.fill();
+      } else if (p.kind === 'spark') {
+        fxCtx.globalAlpha = a; fxCtx.fillStyle = p.color;
+        fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size * a + 0.4, 0, 6.283); fxCtx.fill();
+      } else if (p.kind === 'star') {
+        drawStarShape(fxCtx, p.x, p.y, p.size * (0.7 + 0.3 * p.life), p.rot, p.color, Math.min(1, p.life * 1.8) * 0.95);
+      } else if (p.kind === 'emoji') {
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.min(1, p.life * 1.8);
+        fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot);
+        fxCtx.font = p.size + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif';
+        fxCtx.textAlign = 'center'; fxCtx.textBaseline = 'middle';
+        fxCtx.fillText(p.ch, 0, 0);
+        fxCtx.restore();
+      }
+    }
+    fxCtx.globalAlpha = 1;
+  }
+
+  /* ---------------- ЗВЁЗДНОЕ НЕБО ---------------- */
+  let stars = [], shoot = null, nextShoot = 2.5;
+  function buildStars() {
+    stars = [];
+    const n = Math.round(Math.min(220, Math.max(90, (W * H) / 9000)));
+    for (let i = 0; i < n; i++) {
+      const r = Math.random();
+      stars.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: 0.5 + Math.random() * 1.5,
+        ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 1.6,
+        hue: r < 0.25 ? 330 : (r < 0.55 ? 205 : 45)
+      });
+    }
+  }
+  function drawBg(t) {
+    bgCtx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph));
+      bgCtx.globalAlpha = a;
+      bgCtx.fillStyle = s.hue === 45 ? 'hsl(45,90%,86%)' : (s.hue === 330 ? 'hsl(330,90%,86%)' : 'hsl(205,90%,88%)');
+      bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, 6.283); bgCtx.fill();
+    }
+    bgCtx.globalAlpha = 1;
+    if (!shoot && t > nextShoot) {
+      shoot = { x: W * 0.15 + Math.random() * W * 0.7, y: Math.random() * H * 0.35, vx: -(6 + Math.random() * 4), vy: 2.4 + Math.random() * 1.4, life: 1 };
+    }
+    if (shoot) {
+      shoot.x += shoot.vx; shoot.y += shoot.vy; shoot.life -= 0.018;
+      const life = Math.max(0, shoot.life);
+      const tx = shoot.x - shoot.vx * 9, ty = shoot.y - shoot.vy * 9;
+      const g = bgCtx.createLinearGradient(shoot.x, shoot.y, tx, ty);
+      g.addColorStop(0, `rgba(255,255,255,${0.9 * life})`);
+      g.addColorStop(0.4, `rgba(255,170,210,${0.5 * life})`);
+      g.addColorStop(1, 'rgba(255,170,210,0)');
+      bgCtx.strokeStyle = g; bgCtx.lineWidth = 2; bgCtx.lineCap = 'round';
+      bgCtx.beginPath(); bgCtx.moveTo(shoot.x, shoot.y); bgCtx.lineTo(tx, ty); bgCtx.stroke();
+      if (shoot.life <= 0 || shoot.x < -120 || shoot.y > H + 120) {
+        shoot = null; nextShoot = t + 2.5 + Math.random() * 5;
+      }
+    }
+  }
+
+  /* ---------------- ЗВЕЗДА ИЗ ЧАСТИЦ ---------------- */
+  let sW = 0, sH = 0;
+  const starPts = [];
+  (function makeStarPts() {
+    const V = [];
+    for (let k = 0; k < 10; k++) {
+      const ang = -Math.PI / 2 + k * Math.PI / 5;
+      const rad = k % 2 === 0 ? 1 : 0.45;
+      V.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+    }
+    function inPoly(x, y) {
+      let inside = false;
+      for (let i = 0, j = V.length - 1; i < V.length; j = i++) {
+        const xi = V[i][0], yi = V[i][1], xj = V[j][0], yj = V[j][1];
+        if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+      }
+      return inside;
+    }
+    const palette = [45, 45, 45, 45, 50, 190, 280, 45];
+    function addPoint(x, y, edge) {
+      const hue = edge ? (Math.random() < 0.6 ? 45 : 50) : palette[(Math.random() * palette.length) | 0];
+      starPts.push({
+        x, y,
+        size: edge ? 1.2 + Math.random() * 1.4 : 0.8 + Math.random() * 1.2,
+        hue, light: edge ? 72 + Math.random() * 22 : 62 + Math.random() * 28,
+        a: edge ? 0.95 : 0.5 + Math.random() * 0.4,
+        ph: Math.random() * 6.28, sp: 1 + Math.random() * 2.5
+      });
+    }
+    for (let i = 0; i < 300; i++) {
+      const e = (Math.random() * 10) | 0;
+      const f = Math.random();
+      const a = V[e], b = V[(e + 1) % 10];
+      addPoint(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, true);
+    }
+    let tries = 0;
+    while (starPts.length < 700 && tries < 8000) {
+      tries++;
+      const x = rand(-1, 1), y = rand(-1, 1);
+      if (inPoly(x, y)) addPoint(x, y, false);
+    }
+  })();
+  function resizeStar() {
+    const cw = starCv.clientWidth, ch = starCv.clientHeight;
+    if (!cw || !ch) return;
+    sW = cw; sH = ch;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    starCv.width = Math.round(cw * dpr);
+    starCv.height = Math.round(ch * dpr);
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function drawStar(t) {
+    if (!sW || !sH) return;
+    sCtx.clearRect(0, 0, sW, sH);
+    const cx = sW / 2, cy = sH / 2;
+    const sc = Math.min(sW, sH) * 0.42;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+    const s = sc * (1 + 0.06 * pulse);
+    const rot = t * 0.35;
+    const cosR = Math.cos(rot), sinR = Math.sin(rot);
+    sCtx.save();
+    sCtx.globalCompositeOperation = 'lighter';
+    const grd = sCtx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(sW, sH) * 0.48);
+    const ga = 0.14 + 0.10 * pulse;
+    grd.addColorStop(0, `rgba(255,200,80,${ga})`);
+    grd.addColorStop(0.55, `rgba(168,85,247,${ga * 0.3})`);
+    grd.addColorStop(1, 'rgba(168,85,247,0)');
+    sCtx.fillStyle = grd; sCtx.fillRect(0, 0, sW, sH);
+    for (const p of starPts) {
+      const tw = 0.55 + 0.45 * Math.sin(t * p.sp + p.ph);
+      const px = cx + (p.x * cosR - p.y * sinR) * s;
+      const py = cy + (p.x * sinR + p.y * cosR) * s;
+      const alpha = Math.min(1, p.a * tw * (0.8 + 0.3 * pulse));
+      sCtx.fillStyle = `hsla(${p.hue},100%,${p.light}%,${alpha})`;
+      sCtx.beginPath();
+      sCtx.arc(px, py, p.size * (0.85 + 0.3 * pulse), 0, 6.283);
+      sCtx.fill();
+    }
+    sCtx.restore();
+  }
+  /* ---------------- ЭКРАНЫ ---------------- */
+  const cur = () => current_.name;
+  let fwTimer = null;
+
+  SCREENS.forEach(() => dotsEl.appendChild(document.createElement('i')));
+  function updateDots() {
+    Array.prototype.forEach.call(dotsEl.children, (d, i) => d.classList.toggle('on', SCREENS[i] === current_.name));
+  }
+  function goTo(name) {
+    if (name === current_.name) return;
+    const prev = current_.name;
+    current_.name = name;
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
+    updateDots();
+    if (prev === 'final') stopFireworks();
+    if (name === 'letter') startTypewriter();
+    if (name === 'compliments') resetCompliments();
+    if (name === 'final') startFireworks();
+  }
+
+  /* ---------------- ПИСЬМО (печатная машинка) ---------------- */
+  let typeTimer = null, typing = false;
+  function fullLetter() { return CONFIG.letter.replace('{name}', CONFIG.name); }
+  function startTypewriter() {
+    clearInterval(typeTimer);
+    const text = fullLetter();
+    let i = 0;
+    typing = true;
+    letterEl.textContent = '';
+    letterEl.classList.add('typing');
+    letterNext.classList.add('hide');
+    letterHint.classList.remove('hide');
+    typeTimer = setInterval(() => {
+      i++;
+      letterEl.textContent = text.slice(0, i);
+      if (i >= text.length) finishTypewriter();
+    }, 20);
+  }
+  function finishTypewriter() {
+    clearInterval(typeTimer);
+    typing = false;
+    letterEl.textContent = fullLetter();
+    letterEl.classList.remove('typing');
+    letterNext.classList.remove('hide');
+    letterHint.classList.add('hide');
+  }
+  letterEl.addEventListener('click', () => { if (typing) finishTypewriter(); });
+  letterNext.addEventListener('click', () => goTo('reasons'));
+
+  /* ---------------- ПРИЧИНЫ (карточки) ---------------- */
+  let flippedCount = 0, reasonsAllDone = false;
+  function buildCards() {
+    cardsEl.innerHTML = '';
+    CONFIG.reasons.forEach((r, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card';
+      b.innerHTML =
+        '<span class="card-inner">' +
+          '<span class="card-face card-front">' +
+            '<span class="card-emoji">' + r.icon + '</span>' +
+            '<span class="card-label">Причина №' + (i + 1) + '</span>' +
+            '<span class="card-hint">нажми</span>' +
+          '</span>' +
+          '<span class="card-face card-back"><span>' + r.text + '</span></span>' +
+        '</span>';
+      b.addEventListener('click', () => {
+        if (b.classList.contains('flipped')) return;
+        b.classList.add('flipped');
+        sfxPop();
+        const rect = b.getBoundingClientRect();
+        spawnConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
+        flippedCount++;
+        if (flippedCount === CONFIG.reasons.length && !reasonsAllDone) {
+          reasonsAllDone = true;
+          reasonsDoneEl.classList.remove('hide');
+          sfxSparkle();
+          spawnFirework(W / 2, H * 0.35);
+          spawnConfetti(W / 2, H * 0.5, 80);
+        }
+      });
+      cardsEl.appendChild(b);
+    });
+  }
+  reasonsNext.addEventListener('click', () => goTo('compliments'));
+  /* ---------------- ПОДАРОК ---------------- */
+  let giftBusy = false;
+  openBtn.addEventListener('click', () => goTo('gift'));
+  giftBtn.addEventListener('click', () => {
+    if (giftBusy || cur() !== 'gift') return;
+    giftBusy = true;
+    giftBtn.classList.add('shake');
+    setTimeout(() => {
+      giftBtn.classList.remove('shake');
+      giftBtn.classList.add('open');
+      sfxSparkle();
+      const r = giftBtn.getBoundingClientRect();
+      const gx = r.left + r.width / 2, gy = r.top + r.height * 0.35;
+      spawnConfetti(gx, gy, 110);
+      spawnFirework(gx, gy);
+      spawnSparkles(gx, gy, 14);
+      spawnCats(gx, gy, 6);
+    }, 480);
+    setTimeout(() => goTo('letter'), 1750);
+    setTimeout(() => { giftBusy = false; giftBtn.classList.remove('open'); }, 2700);
+  });
+
+  /* ---------------- РУЛЕТКА КОМПЛИМЕНТОВ ---------------- */
+  let bag = [];
+  const STARTER = 'Нажми на кнопку — узнаешь, что тебе предсказали звёзды ✨';
+  function resetCompliments() {
+    bag = [];
+    complimentEl.textContent = STARTER;
+    compNext.classList.add('hide');
+  }
+  spinBtn.addEventListener('click', () => {
+    if (!bag.length) {
+      bag = CONFIG.compliments.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = (Math.random() * (i + 1)) | 0;
+        const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+      }
+    }
+    const text = CONFIG.compliments[bag.pop()];
+    complimentEl.classList.remove('pop');
+    void complimentEl.offsetWidth;
+    complimentEl.textContent = text;
+    complimentEl.classList.add('pop');
+    compNext.classList.remove('hide');
+    sfxPop();
+    const r = spinBtn.getBoundingClientRect();
+    spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, 26);
+  });
+  compNext.addEventListener('click', () => goTo('final'));
+
+  /* ---------------- ФИНАЛ ---------------- */
+  function stopFireworks() {
+    clearInterval(fwTimer);
+    fwTimer = null;
+  }
+  function startFireworks() {
+    stopFireworks();
+    spawnConfetti(W / 2, H * 0.32, 90);
+    spawnCats(W / 2, H * 0.45, 10);
+    spawnFirework(W * 0.3, H * 0.25);
+    spawnFirework(W * 0.7, H * 0.3);
+    fwTimer = setInterval(() => {
+      spawnFirework(rand(W * 0.15, W * 0.85), rand(H * 0.12, H * 0.5));
+    }, 850);
+  }
+  restartBtn.addEventListener('click', () => {
+    fxParts.length = 0;
+    giftBtn.classList.remove('open', 'shake');
+    giftBusy = false;
+    cardsEl.querySelectorAll('.card').forEach(c => c.classList.remove('flipped'));
+    flippedCount = 0; reasonsAllDone = false;
+    reasonsDoneEl.classList.add('hide');
+    letterEl.textContent = ''; letterEl.classList.remove('typing');
+    letterNext.classList.add('hide'); letterHint.classList.remove('hide');
+    clearInterval(typeTimer); typing = false;
+    resetCompliments();
+    goTo('intro');
+  });
+
+  /* ---------------- РАЗМЕРЫ И ЦИКЛ ---------------- */
+  function resizeAll() {
+    W = innerWidth; H = innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    [bgCv, fxCv].forEach(c => {
+      c.width = Math.max(1, Math.round(W * DPR));
+      c.height = Math.max(1, Math.round(H * DPR));
+      c.style.width = W + 'px';
+      c.style.height = H + 'px';
+    });
+    bgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fxCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildStars();
+    resizeStar();
+  }
+  window.addEventListener('resize', resizeAll);
+
+  window.addEventListener('pointerdown', e => {
+    ensureAudio();
+    spawnSparkles(e.clientX, e.clientY, 4);
+    if (Math.random() < 0.6) spawnCats(e.clientX, e.clientY, 1);
+  }, { passive: true });
+
+  let nextAmbient = 0;
+  function loop(now) {
+    const t = now / 1000;
+    drawBg(t);
+    if (cur() === 'intro') drawStar(t);
+    if ((cur() === 'intro' || cur() === 'final') && t > nextAmbient) {
+      nextAmbient = t + rand(0.5, 1.1);
+      spawnSparkles(rand(0, W), H + 20, 1, true);
+      if (Math.random() < 0.35) spawnCats(rand(0, W), H + 20, 1, true);
+    }
+    updateFx();
+    drawFx();
+    requestAnimationFrame(loop);
+  }
+
+  buildCards();
+  resizeAll();
+  updateDots();
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
